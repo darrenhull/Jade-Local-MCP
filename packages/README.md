@@ -1,6 +1,6 @@
 # Pinned native Jade CLI
 
-`jade-cli-win-x64/` contains the native C++ Jade CLI and its owned native helpers from the official `darrenhull/Jade-CLI` release. It builds independently of a sibling checkout and contains no Node CLI, JavaScript SDK, private database or vendor Jade DLLs.
+`jade-cli-win-x64/` contains the native C++ Jade CLI and its owned native helpers from [Jade CLI v0.11.10](https://github.com/darrenhull/Jade-CLI/releases/tag/v0.11.10), the pin bundled in [Jade Local MCP v0.3.12](https://github.com/darrenhull/Jade-Local-MCP/releases/tag/v0.3.12). It builds independently of a sibling checkout and contains no Node CLI, JavaScript SDK, private database or vendor Jade DLLs.
 
 `jade-cli-pin.json` records the release version, tag, verified downloaded ZIP SHA-256 and the SHA-256 of the exact extracted `distribution.json` bytes. This repository's updater verifies the ZIP checksum before recording this receipt. The manifest then binds every executable, helper and runtime file to that verified payload.
 

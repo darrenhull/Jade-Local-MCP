@@ -4,6 +4,8 @@ Local MCP server over the native C++ Jade CLI, using the official MCP TypeScript
 
 ## Run the portable server
 
+[Jade Local MCP 0.3.12](https://github.com/darrenhull/Jade-Local-MCP/releases/tag/v0.3.12) bundles [Jade CLI 0.11.10](https://github.com/darrenhull/Jade-CLI/releases/tag/v0.11.10). The portable server uses its own bundled CLI. A newer standalone CLI release reaches MCP through a reviewed dependency update and a new MCP release.
+
 Download and extract the complete `jade-mcp-win-x64.zip` release. Keep its `bin`, `src`, `skills`, `native` and `node_modules` sidecars next to `jade-mcp.exe`. The MCP protocol adapter still uses the official JavaScript SDK and embeds Node in `jade-mcp.exe`; end users do not need a separate Node installation or VS Code. The separate `native/jade-cli.exe` is C++ and has no Node runtime. No JavaScript CLI/broker is used or included in the runtime bundle.
 
 ```powershell
@@ -51,11 +53,11 @@ Use one matching vendor runtime for a project; users do not need both installati
 | `jade_doctor` | Check native tool availability and resolved configuration. |
 | `jade_build` | Compile selected saved sources or incrementally build the configured native JOX/CLS project when files are omitted. |
 | `jade_test` | Run selected test files and optional method names in the warm native Working session. |
-| `jade_list_tests` | Search and page schema-qualified tests from workspace files. |
-| `jade_search_source` | Search and page schema-qualified workspace classes through the native legacy command. |
+| `jade_list_tests` | Search and page schema-qualified CLS tests from the native source cache. For JOX, use `jade_query_source` with `kind: "test"`. |
+| `jade_search_source` | Search and page CLS classes from the native source cache. For JOX, prepare the saved catalogue and query it with `jade_query_source`. |
 | `jade_prepare_sources` | Prepare the native saved JOX catalogue; return its exact project/generation binding and warnings. No database connection. |
 | `jade_query_source` | Page native JOX schemas, types, members or tests using that binding. |
-| `jade_read_source` | Read a native projection by entity ID, or locate a saved raw JOX method with exact editor text and UTF16 cursor. Preserve native mappings/hashes. |
+| `jade_read_source` | Read a native projection by entity ID, or locate a saved raw JOX method with exact saved text and a UTF-16 cursor. Returns native mappings and hashes. |
 | `jade_close_sources` | Release this connection’s prepared source model without editing source or database content. |
 | `jade_status` | Read shared broker and native process status. |
 | `jade_list_jobs`, `jade_cancel` | Inspect or cancel requests owned by this MCP client. |
@@ -67,7 +69,7 @@ Use one matching vendor runtime for a project; users do not need both installati
 | `jade_disconnect` | Explicitly release idle shared native sessions. |
 | `jade_shutdown` | Explicitly stop the shared user broker and its owned native processes. |
 
-All inspection tools are **read-only for both Source and Working**. They default to `working`; `target: "source"` selects the configured Source database. Class identities are schema-qualified; object OIDs and cursors remain tied to a target/session. Catalogue, test and source queries return bounded pages. Keep the same inspection session when paging a collection and close it before switching database identity.
+All inspection tools are **read-only for both Source and Working**. They default to `working`; `target: "source"` selects the configured Source database. Class identities are schema-qualified; object OIDs and cursors remain tied to a target/session. Catalogue, test and source queries return bounded pages. Keep the same inspection session when paging a collection and close it before switching database identity. In the 0.3.12 bundle, Working object inspection follows the isolated source-backed route. Read-only inspection of the configured Existing Working database is tracked in [Jade CLI #168](https://github.com/darrenhull/Jade-CLI/issues/168).
 
 The data boundary is enforced through strict tool schemas, fixed native inspection operations and Object Manager `DB_READ_ONLY` sessions for both targets. Data tools do not accept arbitrary commands, nested native arguments, configuration overrides, expressions, setters, create/delete requests, transactions, publication or recovery. Catalogue/search text is a filter, not a query language or executable Jade source. Releasing a cursor or closing an inspection session changes transient inspection state only. Read-only annotations describe that boundary; they do not enforce it on their own. Build/test and explicit broker lifecycle tools are separate operations: build/test may change configured Working data and are not advertised as read-only.
 
@@ -116,7 +118,7 @@ The official native CLI distribution is committed under `packages/jade-cli-win-x
 
 `main` is the default branch and the target for review pull requests. Your code-owner approval is required before merging; automation must open a PR rather than push product changes directly to `main`.
 
-Each pull request runs source validation, protocol tests, Windows executable packaging, a no-Node-PATH executable test and distribution checksum checks. Agent branch pushes create or update one Draft pull request rather than running a duplicate branch build. Implementation, dependency updates and review fixes remain Draft without requesting owner review or queuing auto-merge. Once the work and required checks are complete, the PR can be marked ready, owner review requested and protected squash auto-merge queued. Your approval is still required.
+Each pull request runs source validation, protocol tests, Windows executable packaging, a no-Node-PATH executable test and distribution checksum checks. Agent branch pushes create or update one pull request. The automation opens new PRs as Draft. Mark a PR Ready once implementation and focused tests are ready for review, with CI allowed to continue in parallel. Keep it Ready through follow-up fixes. If the current agent branch workflow returns it to Draft after a push, restore Ready. Current-head checks and code-owner approval still gate protected squash merge.
 
 After approval and merge, the single `main` build publishes that tested package as its versioned GitHub release. If that push workflow was not started, run **MCP build and release** from GitHub Actions with **Use workflow from: main**. This recovery path rebuilds and tests the approved main commit, verifies its ancestry, and publishes the verified artifacts; a manual feature-branch run cannot publish. An existing release is reused only after verifying its tag is on reviewed `main` and its published assets match their checksums. Tag pushes do not start duplicate builds or publish releases. Download the complete ZIP: the standalone EXE asset alone still needs its sidecars.
 
@@ -134,6 +136,6 @@ The repository schedules a check for new CLI releases every five minutes and als
 
 For a Git JOX project, the configured existing database is Working and saved checkout files are authoritative. Native build/test may synchronize and modify that Working database directly; these calls are not rollback-only. An explicitly declared `workingMode: "source-backed"` retains its separate private-copy workflow. MCP never infers that a Working write is a Source publication, and all data-inspection tools remain read-only for both targets.
 
-Call `jade_prepare_sources`, retain its native `provider`, `projectId` and `generation`, then use those values with `jade_query_source` and `jade_read_source`. Re-prepare after saving source changes; stale generation/editor text errors remain native failures. Query pages are limited to 100 rows. A raw lookup supplies a local `originUri`, exact saved `originText` and zero-based UTF16 `{line, character}`; an exact `entityId` may replace the cursor. Raw origin lookup requires native `originLookup`; MCP never parses XML, synthesizes source ranges or enables `nativeDebug` itself.
+Call `jade_prepare_sources`, retain its native `provider`, `projectId` and `generation`, then use those values with `jade_query_source` and `jade_read_source`. Re-prepare after saving source changes; stale generation/editor text errors remain native failures. Query pages are limited to 100 rows. A raw lookup supplies a local `originUri`, exact saved `originText` up to 4 MiB of UTF-8 and a zero-based UTF-16 `{line, character}`; an exact `entityId` may replace the cursor. Raw origin lookup requires native `originLookup`; MCP never parses XML, synthesizes source ranges or enables `nativeDebug` itself.
 
 File-local projection warnings retain their exact Git-relative paths, counts and managed diagnostic URI. The semantic view may complete with warnings while native JadeGit still attempts the unchanged saved source; its actual load failures remain errors. Source projections and read-only database browsing do not authorize source edits, native debug execution or arbitrary expression evaluation.
